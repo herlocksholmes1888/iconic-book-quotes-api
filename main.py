@@ -1,55 +1,32 @@
+import os
+from google.cloud import bigquery
 from fastapi import FastAPI
+
+os.environ['GOOGLE_APPLICATION_CREDENTIALS'] = './.env/service-account.json'
+client = bigquery.Client()
 
 app = FastAPI()
 
-quotes = [
-    {
-        "id": 1,
-        "author": "Erin Hunter",
-        "quote": "Power is neither good nor evil, but its user makes it so.",
-        "book": "Warrior Cats: Into the Wild"
-    },
-    {
-        "id": 2,
-        "author": "Fyodor Dostoevsky",
-        "quote": "I speak, and therefore I do nothing.",
-        "book": "Crime and Punishment"
-    },
-    {
-        "id": 3,
-        "author": "Ariano Suassuna",
-        "quote": "Because everything that lives, dies.",
-        "book": "O Auto da Compadecida"
-    },
-    {
-        "id": 4,
-        "author": "Harlan Ellison",
-        "quote": "Let me tell you how much I've come to hate you from the moment I began to live.",
-        "book": "I Have No Mouth, and I Must Scream"
-    },
-    {
-        "id": 5,
-        "author": "Arthur Conan Doyle",
-        "quote": "When you have eliminated the impossible, whatever remains, however improbable, must be the truth.",
-        "book": "The Sign of the Four"
-    },
-    {
-        "id": 6,
-        "author": "Homer",
-        "quote": "Sing, O Muse, of the rage of Achilles, son of Peleus, that brought countless ills upon the Achaeans.",
-        "book": "The Iliad"
-    }
-]
-
 @app.get('/')
 def home(): 
-    return {"message": "Welcome to the Iconic Book Quotes API!"}
+    return { "message": "Welcome to the Iconic Book Quotes API!" }
 
 @app.get('/quotes')
 def get_quotes():
-    return quotes
+    try:
+        sql_query = 'SELECT * FROM `mythical-sky-473716-a0.1.quotes`'
+        query_results = client.query(sql_query).result()
+        rows = [dict(row) for row in query_results]
+        return rows
+    except Exception as e:
+        return { "error": str(e)}
 
 @app.get('/quotes/random')
 def get_random_quote():
-    import random 
-    return random.choice(quotes)
+    try: 
+        sql_query = 'SELECT * FROM `mythical-sky-473716-a0.1.quotes` ORDER BY RAND() LIMIT 1'
+        query_results = client.query(sql_query).result()
+        rows = [dict(row) for row in query_results]
+        return rows
+    except Exception as e:
+        return { "error": str(e)}

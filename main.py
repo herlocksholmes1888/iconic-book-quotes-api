@@ -1,9 +1,5 @@
-import os
-from google.cloud import bigquery
-from fastapi import FastAPI
-
-os.environ['GOOGLE_APPLICATION_CREDENTIALS'] = './.env/service-account.json'
-client = bigquery.Client()
+from fastapi import FastAPI, HTTPException
+from database import run_bigquery 
 
 app = FastAPI()
 
@@ -15,18 +11,14 @@ def home():
 def get_quotes():
     try:
         sql_query = 'SELECT * FROM `mythical-sky-473716-a0.1.quotes`'
-        query_results = client.query(sql_query).result()
-        rows = [dict(row) for row in query_results]
-        return rows
-    except Exception as e:
-        return { "error": str(e)}
+        return run_bigquery(sql_query)
+    except Exception:
+        raise HTTPException(status_code=500, detail="Erro interno ao buscar as frases.")
 
 @app.get('/quotes/random')
 def get_random_quote():
     try: 
         sql_query = 'SELECT * FROM `mythical-sky-473716-a0.1.quotes` ORDER BY RAND() LIMIT 1'
-        query_results = client.query(sql_query).result()
-        rows = [dict(row) for row in query_results]
-        return rows
-    except Exception as e:
-        return { "error": str(e)}
+        return run_bigquery(sql_query)
+    except Exception:
+        raise HTTPException(status_code=500, detail="Erro interno ao buscar uma frase aleatória.")

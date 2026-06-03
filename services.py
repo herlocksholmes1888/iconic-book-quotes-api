@@ -1,0 +1,56 @@
+from fastapi import HTTPException
+from auth import run_bigquery 
+
+BASE_QUERY = "SELECT * FROM `mythical-sky-473716-a0.1.quotes`"
+
+def fetch_all_quotes():
+    try:
+        return run_bigquery(BASE_QUERY)
+    except Exception:
+        raise HTTPException(status_code=500, detail="Server error while fetching quotes.")
+
+def fetch_random_quote():
+    try: 
+        sql_query = f"{BASE_QUERY} ORDER BY RAND() LIMIT 1"
+        return run_bigquery(sql_query)
+    except Exception:
+        raise HTTPException(status_code=500, detail="Server error while fetching a random quote.")
+
+def fetch_quote_by_id(quote_id: int):
+    try:
+        sql_query = f"{BASE_QUERY} WHERE id = {quote_id}"
+        query_results = run_bigquery(sql_query)
+
+        if not query_results:
+            raise HTTPException(status_code=404, detail="Quote not found.")
+        return query_results[0]
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(status_code=500, detail="Server error while fetching the quote by ID.")
+
+def fetch_quotes_by_author(author_name: str): 
+    try: 
+        sql_query = f"{BASE_QUERY} WHERE author = '{author_name}'"
+        query_results = run_bigquery(sql_query)
+
+        if not query_results:
+            raise HTTPException(status_code=404, detail="No quotes were found for the specified author.")
+        return query_results[0]
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(status_code=500, detail="Server error while fetching quotes by author.")
+
+def fetch_quotes_by_book(book_title: str):
+    try:
+        sql_query = f"{BASE_QUERY} WHERE book = '{book_title}'"
+        query_results = run_bigquery(sql_query)
+
+        if not query_results:
+            raise HTTPException(status_code=404, detail="No quotes were found for the specified book.")
+        return query_results[0]
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(status_code=500, detail="Server error while fetching quotes by book.")

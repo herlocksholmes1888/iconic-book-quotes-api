@@ -3,6 +3,7 @@ from auth import run_bigquery
 
 BASE_QUERY = "SELECT * FROM `mythical-sky-473716-a0.1.quotes`"
 
+# GET
 def fetch_all_quotes():
     try:
         return run_bigquery(BASE_QUERY)
@@ -54,3 +55,15 @@ def fetch_quotes_by_book(book_title: str):
         raise
     except Exception:
         raise HTTPException(status_code=500, detail="Server error while fetching quotes by book.")
+    
+# POST
+def create_quote(quote: dict):
+    try:
+        sql_query = f"""
+            INSERT INTO `mythical-sky-473716-a0.1.quotes` (quote, author, book)
+            VALUES ('{quote['quote']}', '{quote['author']}', '{quote['book']}')
+        """
+        run_bigquery(sql_query)
+        return {"message": "Quote created successfully."}
+    except Exception:
+        raise HTTPException(status_code=500, detail="Server error while creating the quote.")

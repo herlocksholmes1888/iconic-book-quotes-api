@@ -1,21 +1,38 @@
 from fastapi import HTTPException
 from auth import run_bigquery 
+from google.cloud.exceptions import GoogleCloudError
 
 BASE_QUERY = "SELECT * FROM `mythical-sky-473716-a0.1.quotes`"
+
+
+# Error Handler function
+def handle_bigquery_error(e: Exception, detail: str): 
+    if isinstance(e, HTTPException):
+        raise e 
+    
+    if isinstance(e, GoogleCloudError):
+        google_error_status = e.code 
+        google_error_detail = e.message
+        raise HTTPException(status_code=google_error_status, detail=f"Google Cloud error: {google_error_detail}")
+    
+    raise HTTPException(status_code=500, detail=detail)
+
 
 # GET
 def fetch_all_quotes():
     try:
         return run_bigquery(BASE_QUERY)
-    except Exception:
-        raise HTTPException(status_code=500, detail="Server error while fetching quotes.")
+    except Exception as e:
+        handle_bigquery_error(e, "Server error while fetching all quotes.")
+
 
 def fetch_random_quote():
     try: 
         sql_query = f"{BASE_QUERY} ORDER BY RAND() LIMIT 1"
         return run_bigquery(sql_query)
-    except Exception:
-        raise HTTPException(status_code=500, detail="Server error while fetching a random quote.")
+    except Exception as e:
+        handle_bigquery_error(e, "Server error while fetching a random quote.")
+
 
 def fetch_quote_by_id(quote_id: int):
     try:
@@ -25,10 +42,9 @@ def fetch_quote_by_id(quote_id: int):
         if not query_results:
             raise HTTPException(status_code=404, detail="Quote not found.")
         return query_results[0]
-    except HTTPException:
-        raise
-    except Exception:
-        raise HTTPException(status_code=500, detail="Server error while fetching the quote by ID.")
+    except Exception as e:
+        handle_bigquery_error(e, "Server error while fetching the quote by ID.")
+
 
 def fetch_quotes_by_author(author_name: str): 
     try: 
@@ -38,10 +54,9 @@ def fetch_quotes_by_author(author_name: str):
         if not query_results:
             raise HTTPException(status_code=404, detail="No quotes were found for the specified author.")
         return query_results[0]
-    except HTTPException:
-        raise
-    except Exception:
-        raise HTTPException(status_code=500, detail="Server error while fetching quotes by author.")
+    except Exception as e:
+        handle_bigquery_error(e, "Server error while fetching quotes by author.")
+
 
 def fetch_quotes_by_book(book_title: str):
     try:
@@ -51,10 +66,9 @@ def fetch_quotes_by_book(book_title: str):
         if not query_results:
             raise HTTPException(status_code=404, detail="No quotes were found for the specified book.")
         return query_results[0]
-    except HTTPException:
-        raise
-    except Exception:
-        raise HTTPException(status_code=500, detail="Server error while fetching quotes by book.")
+    except Exception as e:
+        handle_bigquery_error(e, "Server error while fetching quotes by book.")
+
     
 # POST
 def create_quote(quote: dict):
@@ -65,8 +79,9 @@ def create_quote(quote: dict):
         """
         run_bigquery(sql_query)
         return {"message": "Quote created successfully."}
-    except Exception:
-        raise HTTPException(status_code=500, detail="Server error while creating the quote.")
+    except Exception as e:
+        handle_bigquery_error(e, "Server error while creating the quote.")
+
     
 # PUT
 def update_quote(quote_id: int, quote: dict):
@@ -78,8 +93,9 @@ def update_quote(quote_id: int, quote: dict):
         """
         run_bigquery(sql_query)
         return {"message": "Quote updated successfully."}
-    except Exception:
-        raise HTTPException(status_code=500, detail="Server error while updating the quote.")
+    except Exception as e:
+        handle_bigquery_error(e, "Server error while updating the quote.")
+
 
 # DELETE
 def delete_quote(quote_id: int):
@@ -90,5 +106,5 @@ def delete_quote(quote_id: int):
         """
         run_bigquery(sql_query)
         return {"message": "Quote deleted successfully."}
-    except Exception:
-        raise HTTPException(status_code=500, detail="Server error while deleting the quote.")
+    except Exception as e:
+        handle_bigquery_error(e, "Server error while deleting the quote.")

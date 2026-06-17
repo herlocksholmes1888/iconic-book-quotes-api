@@ -26,13 +26,16 @@ def get_quotes_by_book(book_title: str):
     return services.fetch_quotes_by_book(book_title)
     
 # POST
-# TODO: According to the error given by Google BigQuery, Free Tier does not support DML operations on database
-# There must be an alternative database in which we may store DML operations to further test this API.
-# However!!! it appears that the code itself is correct, as the return is 403 instead of a 5XX type error
 @app.post('/quote')
 def create_quote(quote: dict):
     return services.create_quote(quote)
 
 # PUT
+@app.put('/quote/{quote_id}')
+def update_quote(quote_id: int, quote: dict):
+    return services.update_quote(quote_id, quote)
 
 # DELETE
+@app.delete('/quote/{quote_id}')
+def delete_quote(quote_id: int):
+    return services.delete_quote(quote_id)

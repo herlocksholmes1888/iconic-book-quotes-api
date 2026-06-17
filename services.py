@@ -67,3 +67,28 @@ def create_quote(quote: dict):
         return {"message": "Quote created successfully."}
     except Exception:
         raise HTTPException(status_code=500, detail="Server error while creating the quote.")
+    
+# PUT
+def update_quote(quote_id: int, quote: dict):
+    try:
+        sql_query = f"""
+            UPDATE `mythical-sky-473716-a0.1.quotes`
+            SET quote = '{quote['quote']}', author = '{quote['author']}', book = '{quote['book']}'
+            WHERE id = {quote_id}
+        """
+        run_bigquery(sql_query)
+        return {"message": "Quote updated successfully."}
+    except Exception:
+        raise HTTPException(status_code=500, detail="Server error while updating the quote.")
+
+# DELETE
+def delete_quote(quote_id: int):
+    try:
+        sql_query = f"""
+            DELETE FROM `mythical-sky-473716-a0.1.quotes`
+            WHERE id = {quote_id}
+        """
+        run_bigquery(sql_query)
+        return {"message": "Quote deleted successfully."}
+    except Exception:
+        raise HTTPException(status_code=500, detail="Server error while deleting the quote.")

@@ -13,7 +13,7 @@ def get_quotes():
 def get_random_quote():
     return services.fetch_random_quote()
 
-@app.get('quote/{quote_id}')
+@app.get('/quote/{quote_id}')
 def get_quote_by_id(quote_id: int):
     return services.fetch_quote_by_id(quote_id)
     
@@ -21,7 +21,7 @@ def get_quote_by_id(quote_id: int):
 def get_quotes_by_author(author_name: str): 
     return services.fetch_quotes_by_author(author_name)
     
-@app.get('quote/book/{book_title}')
+@app.get('/quote/book/{book_title}')
 def get_quotes_by_book(book_title: str):
     return services.fetch_quotes_by_book(book_title)
     
